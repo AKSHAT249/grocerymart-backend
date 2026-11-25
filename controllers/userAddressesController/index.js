@@ -12,6 +12,7 @@ const createUserAddress = async (req, res) => {
         recipient_phone,
         recipient_tower_name,
         recipient_flat_number,
+        is_default = false,
       } = req.body;
   
       // Check authentication
@@ -37,6 +38,15 @@ const createUserAddress = async (req, res) => {
           message: "Please enter a valid 10-digit mobile number.",
         });
       }
+
+      const makeDefault = is_default === true || is_default === "true";
+
+      if (makeDefault) {
+        await pool.query(
+          "UPDATE addresses SET is_default = FALSE WHERE clerk_user_id = $1",
+          [userId]
+        );
+      }
   
       // Save address
       const query = `
@@ -45,9 +55,10 @@ const createUserAddress = async (req, res) => {
           recipient_name,
           recipient_number,
           recipient_tower_name,
-          recipient_flat_number
+          recipient_flat_number,
+          is_default
         )
-        VALUES ($1, $2, $3, $4, $5)
+        VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING *;
       `;
   
@@ -57,6 +68,7 @@ const createUserAddress = async (req, res) => {
         String(recipient_phone).trim(),
         recipient_tower_name.trim(),
         recipient_flat_number.trim(),
+        makeDefault,
       ];
   
       const result = await pool.query(query, values);
@@ -84,7 +96,7 @@ const createUserAddress = async (req, res) => {
 const getExistingUserAddress = async (req, res) => {
     const userId = req.userId;
     try{
-        console.log("getting existing user address");
+
         const query = `
             SELECT * FROM addresses WHERE clerk_user_id = $1
         `;
@@ -104,4 +116,81 @@ const getExistingUserAddress = async (req, res) => {
     }
 }
 
-export { createUserAddress, getExistingUserAddress };
+
+const setDefaultAddress = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.userId;
+
+      console.log("id", id);
+      console.log("userId", userId);
+  
+      const query = `
+        WITH reset_addresses AS (
+          UPDATE addresses
+          SET is_default = FALSE
+          WHERE clerk_user_id = $1
+        )
+        UPDATE addresses
+        SET is_default = TRUE,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2 AND clerk_user_id = $1
+        RETURNING *;
+      `;
+  
+      const values = [userId, id];
+   
+      const result = await pool.query(query, values);
+  
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "Address not found.",
+        });
+      }
+  
+      return res.status(200).json({
+        success: true,
+        message: "Default address set successfully.",
+        data: result.rows[0],
+      });
+  
+    } catch (error) {
+      console.error("Set default address error:", error);
+  
+      return res.status(500).json({
+        success: false,
+        message: "Failed to set default address.",
+      });
+    }
+  };
+  
+
+
+const deleteAddress = async (req, res) => {
+    try{
+        const { id } = req.params;
+        const userId = req.userId;
+        const query = `
+            DELETE FROM addresses WHERE id = $1 AND clerk_user_id = $2
+        `;
+        const values = [id, userId];
+        const result = await pool.query(query, values);
+        return res.status(200).json({
+            success: true,
+            message: "Address deleted successfully",
+            data: result.rows[0]
+        });
+    }catch(error){
+        return res.status(500).json({
+            success: false,
+            message: "Failed to delete address",
+            error: error.message
+        });
+    }
+}
+
+
+
+
+export { createUserAddress, getExistingUserAddress, setDefaultAddress, deleteAddress };
