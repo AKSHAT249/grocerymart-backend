@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { fetchAllCategories, fetchActiveCategories, getCategoryById, createCategory, updateCategory, deleteCategory } from "../../controllers/categoryController/index.js";
-import verifyToken from "../../middlewares/authMiddleware.js";
+import { clerkAuthProtect, verifyToken } from "../../middlewares/authMiddleware.js";
 import authorizeRole from "../../middlewares/roleMiddleware.js";
 import upload from "../../middlewares/upload.js";
 

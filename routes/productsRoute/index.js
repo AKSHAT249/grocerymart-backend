@@ -1,7 +1,7 @@
 import express from "express";
 import { fetchProducts, getProductById, createProduct, updateProduct, deleteProduct } from "../../controllers/productsController/index.js";
 import upload from "../../middlewares/upload.js";
-import verifyToken from "../../middlewares/authMiddleware.js";
+import { clerkAuthProtect, verifyToken } from "../../middlewares/authMiddleware.js";
 import authorizeRole from "../../middlewares/roleMiddleware.js";
 
 const router = express.Router();

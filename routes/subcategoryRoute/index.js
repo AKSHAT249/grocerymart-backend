@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { fetchSubcategories, createSubcategory, updateSubcategory, deleteSubcategory } from "../../controllers/subcateoryController/index.js";
 import upload from "../../middlewares/upload.js";
-import verifyToken from "../../middlewares/authMiddleware.js";
+import { clerkAuthProtect, verifyToken } from "../../middlewares/authMiddleware.js";
 import authorizeRole from "../../middlewares/roleMiddleware.js";
 
 const router = Router();
