@@ -9,8 +9,6 @@ import subcategoryRoute from "./routes/subcategoryRoute/index.js";
 import userAddressesRoute from "./routes/userAddressesRoute/index.js";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 
-await pool.connect();
-
 const app = express();
 
 
@@ -33,6 +31,14 @@ app.use("/api/user-addresses", userAddressesRoute);
 
 
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server is running on port ${process.env.PORT}`);
+const port = process.env.PORT || 5000;
+
+app.listen(port, "0.0.0.0", () => {
+  console.log(`🚀 Server is running on port ${port}`);
+});
+
+pool.query("SELECT 1").then(()=>{
+  console.log("👌 Database connection established successfully");
+}).catch((error) => {
+  console.error("❌Database connection failed:", error.message);
 });
