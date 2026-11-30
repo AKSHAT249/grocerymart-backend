@@ -7,6 +7,7 @@ import categoryRoute from "./routes/categoryRoute/index.js";
 import authRoute from "./routes/authRoute/index.js";
 import subcategoryRoute from "./routes/subcategoryRoute/index.js";
 import userAddressesRoute from "./routes/useraddressesRoute/index.js";
+import ordersRoute from "./routes/ordersRoute/index.js";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 
 const app = express();
@@ -27,8 +28,7 @@ app.use("/api/categories", categoryRoute);
 app.use("/api/auth", authRoute);
 app.use("/api/subcategories", subcategoryRoute);
 app.use("/api/user-addresses", userAddressesRoute);
-
-
+app.use("/api/orders", ordersRoute);
 
 
 const port = process.env.PORT || 5000;
