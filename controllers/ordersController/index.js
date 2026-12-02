@@ -112,7 +112,49 @@ const fetchOrderById = async (req, res) => {
 
 }
 
+const fetchAllOrders = async (req, res) => {
+    try {
+        const result = await pool.query("SELECT * FROM orders");
+        return res.status(200).json({
+            success: true,
+            message: "All orders fetched successfully.",
+            orders: result.rows
+        });
+    }
+    catch (error) {
+        console.error("Fetch all orders error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch all orders."
+        });
+    }
+}
 
 
-export { createOrder, fetchOrderById };
+const cancelOrder = async (req, res) => {
+    const { order_id } = req.params;
+    const clerk_user_id = req.userId;
+    try{
+
+        const result = await pool.query(
+            `UPDATE orders SET status = 'cancelled' WHERE id = $1 AND clerk_user_id = $2`,
+            [order_id, clerk_user_id]
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Order cancelled successfully."
+        });
+    }catch(error){
+        console.error("Cancel order error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to cancel order."
+        });
+    }
+}
+
+
+
+export { createOrder, fetchOrderById, fetchAllOrders, cancelOrder };
 
