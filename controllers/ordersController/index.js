@@ -143,6 +143,7 @@ const cancelOrder = async (req, res) => {
 
         return res.status(200).json({
             success: true,
+            order: result.rows[0],
             message: "Order cancelled successfully."
         });
     }catch(error){
