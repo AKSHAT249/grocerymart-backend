@@ -5,12 +5,9 @@ import pool from "../../connection/db.js";
 const createOrder = async (req, res) => {
     try {
 
-        const { address_id, cartItems, cart } = req.body;
-        const items = Array.isArray(cartItems) ? cartItems : cart;
-
+        const { address_id, cartItems } = req.body;
         const clerk_user_id = req.userId;
 
-        // Validate address
         if (!address_id) {
             return res.status(400).json({
                 success: false,
@@ -18,16 +15,14 @@ const createOrder = async (req, res) => {
             });
         }
 
-        // Validate cart
-        if (!Array.isArray(items) || items.length === 0) {
+        if (!Array.isArray(cartItems) || cartItems.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "Cart cannot be empty."
             });
         }
 
-        // Validate cart items
-        for (const item of items) {
+        for (const item of cartItems) {
             if (
                 !item.id ||
                 !item.name ||
@@ -44,22 +39,34 @@ const createOrder = async (req, res) => {
             }
         }
 
-        // Calculate total
-        const total_amount = items.reduce(
+        const addressResult = await pool.query(
+            `SELECT id, recipient_name, recipient_number, recipient_tower_name, recipient_flat_number
+             FROM addresses
+             WHERE id = $1 AND clerk_user_id = $2`,
+            [address_id, clerk_user_id]
+        );
+
+        if (addressResult.rows.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "Address not found."
+            });
+        }
+
+        const total_amount = cartItems.reduce(
             (total, item) => total + item.price * item.quantity,
             0
         );
 
-        // Create order
         const result = await pool.query(
-            `INSERT INTO orders 
+            `INSERT INTO orders
             (clerk_user_id, address_id, cart_items, total_amount)
             VALUES ($1, $2, $3, $4)
             RETURNING *`,
             [
                 clerk_user_id,
                 address_id,
-                JSON.stringify(items),
+                JSON.stringify(cartItems),
                 total_amount
             ]
         );
@@ -67,11 +74,21 @@ const createOrder = async (req, res) => {
         return res.status(201).json({
             success: true,
             message: "Order created successfully.",
-            order: result.rows[0]
+            order: {
+                ...result.rows[0],
+                address: addressResult.rows[0]
+            }
         });
 
     } catch (error) {
         console.error("Create order error:", error);
+
+        if (error.code === "22P02") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid address ID."
+            });
+        }
 
         return res.status(500).json({
             success: false,

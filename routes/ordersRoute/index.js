@@ -7,7 +7,7 @@ import authorizeRole from "../../middlewares/roleMiddleware.js";
 const router = Router();
 
 router.post("/place-order", clerkAuthProtect, createOrder);
-router.get("/orders/:order_id", clerkAuthProtect, fetchOrderById);
+router.get("/:order_id", clerkAuthProtect, fetchOrderById);
 // router.get("/orders/:order_id/track", clerkAuthProtect, trackOrder);
 router.patch("/orders/:order_id/cancel", clerkAuthProtect, cancelOrder);
 

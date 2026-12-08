@@ -121,9 +121,6 @@ const setDefaultAddress = async (req, res) => {
     try {
       const { id } = req.params;
       const userId = req.userId;
-
-      console.log("id", id);
-      console.log("userId", userId);
   
       const query = `
         WITH reset_addresses AS (
