@@ -49,7 +49,7 @@ const adminLogin = async (req, res) => {
           role: "admin",
         },
         process.env.JWT_SECRET,
-        { expiresIn: "1m" }
+        { expiresIn: process.env.JWT_EXPIRES_IN || "1d" }
       );
   
       res.json({

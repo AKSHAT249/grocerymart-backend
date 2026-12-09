@@ -13,7 +13,7 @@ router.patch("/orders/:order_id/cancel", clerkAuthProtect, cancelOrder);
 
 
 // Admin Routes
-router.get("/admin/orders", verifyToken, authorizeRole("admin"), fetchAllOrders); //Get all orders
+router.get("/fetch-all-orders", verifyToken, authorizeRole("admin"), fetchAllOrders); //Get all orders
 // router.put("/admin/orders/:order_id", verifyToken, authorizeRole("admin"), updateOrder); //	Get order details
 // router.put("/admin/orders/:order_id/status", verifyToken, authorizeRole("admin"), updateOrderStatus); //Update order status
 // router.delete("/admin/orders/:order_id/cancel", verifyToken, authorizeRole("admin"), deleteOrder); //Delete order

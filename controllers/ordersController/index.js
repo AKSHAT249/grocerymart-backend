@@ -130,8 +130,22 @@ const fetchOrderById = async (req, res) => {
 }
 
 const fetchAllOrders = async (req, res) => {
+    const { startDate, endDate } = req.query;
+    if (!startDate || !endDate) {
+        return res.status(400).json({
+            success: false,
+            message: "Start date and end date are required."
+        });
+    }
+    if (startDate > endDate) {
+        return res.status(400).json({
+            success: false,
+            message: "Start date cannot be greater than end date."
+        });
+    }
+
     try {
-        const result = await pool.query("SELECT * FROM orders");
+        const result = await pool.query("SELECT * FROM orders WHERE created_at BETWEEN $1 AND $2", [startDate, endDate]);
         return res.status(200).json({
             success: true,
             message: "All orders fetched successfully.",
