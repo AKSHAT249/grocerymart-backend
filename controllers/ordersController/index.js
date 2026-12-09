@@ -145,7 +145,7 @@ const fetchAllOrders = async (req, res) => {
     }
 
     try {
-        const result = await pool.query("SELECT * FROM orders WHERE created_at BETWEEN $1 AND $2", [startDate, endDate]);
+        const result = await pool.query("SELECT * FROM orders WHERE DATE(created_at) BETWEEN $1 AND $2", [startDate, endDate]);
         return res.status(200).json({
             success: true,
             message: "All orders fetched successfully.",
