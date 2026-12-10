@@ -88,6 +88,20 @@ const createOrder = async (req, res) => {
             ]
         );
 
+
+        const orderId = result?.rows[0]?.id;
+
+        await pool.query(
+            `INSERT INTO order_status_history (
+                order_id,
+                status,
+                remarks,
+                changed_by
+            )
+            VALUES ($1, 'pending', $2, 'system')`,
+            [orderId, "Order placed successfully"]
+        );
+
         return res.status(201).json({
             success: true,
             message: "Order created successfully.",
@@ -114,6 +128,28 @@ const createOrder = async (req, res) => {
         });
     }
 };
+
+
+const updateOrderStatus = async (req, res) => {
+    try{
+        const { order_id, status, remarks } = req.body;
+
+        console.log(order_id, status, remarks);
+
+        return res.status(200).json({
+            success: true,
+            message: "Order status updated successfully.",
+            order: result.rows[0]
+        });
+    }catch(error){
+            console.error("Update order status error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to update order status."
+        });
+    }
+}
+
 
 const fetchOrderById = async (req, res) => {
     try {
@@ -191,6 +227,11 @@ const fetchAllOrders = async (req, res) => {
 }
 
 
+
+
+
+
+
 const cancelOrder = async (req, res) => {
     const { order_id } = req.params;
     const clerk_user_id = req.userId;
@@ -217,5 +258,5 @@ const cancelOrder = async (req, res) => {
 
 
 
-export { createOrder, fetchOrderById, fetchAllOrders, cancelOrder };
+export { createOrder, fetchOrderById, fetchAllOrders, updateOrderStatus, cancelOrder };
 
