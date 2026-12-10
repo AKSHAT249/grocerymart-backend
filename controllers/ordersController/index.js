@@ -53,6 +53,22 @@ const createOrder = async (req, res) => {
             });
         }
 
+        const counterResult = await pool.query(`
+            INSERT INTO daily_order_counters (order_date, last_number)
+            VALUES (
+                (NOW() AT TIME ZONE 'Asia/Kolkata')::DATE,
+                1
+            )
+            ON CONFLICT (order_date)
+            DO UPDATE
+            SET last_number = daily_order_counters.last_number + 1
+            RETURNING
+                'ORD-' ||
+                TO_CHAR(order_date, 'YYYYMMDD') ||
+                '-' ||
+                LPAD(last_number::TEXT, 4, '0') AS order_number;
+        `);
+
         const total_amount = cartItems.reduce(
             (total, item) => total + item.price * item.quantity,
             0
@@ -60,14 +76,15 @@ const createOrder = async (req, res) => {
 
         const result = await pool.query(
             `INSERT INTO orders
-            (clerk_user_id, address_id, cart_items, total_amount)
-            VALUES ($1, $2, $3, $4)
+            (clerk_user_id, address_id, cart_items, total_amount, order_number)
+            VALUES ($1, $2, $3, $4, $5)
             RETURNING *`,
             [
                 clerk_user_id,
                 address_id,
                 JSON.stringify(cartItems),
-                total_amount
+                total_amount,
+                counterResult.rows[0].order_number
             ]
         );
 
@@ -92,7 +109,8 @@ const createOrder = async (req, res) => {
 
         return res.status(500).json({
             success: false,
-            message: "Failed to create order."
+            message: "Failed to create order.",
+            error: error.message
         });
     }
 };
