@@ -1,5 +1,7 @@
 import express from "express";
+import http from "http";
 import cors from "cors";
+import { initializeSocket } from "./config/socket.js";
 import dotenv from "dotenv";
 import pool from "./connection/db.js";  
 import productsRoute from "./routes/productsRoute/index.js";
@@ -30,10 +32,16 @@ app.use("/api/subcategories", subcategoryRoute);
 app.use("/api/user-addresses", userAddressesRoute);
 app.use("/api/orders", ordersRoute);
 
+// Create HTTP server
+const server = http.createServer(app);
+
+// Initialize Socket.IO
+const io = initializeSocket(server);
+
 
 const port = process.env.PORT || 5000;
 
-app.listen(port, "0.0.0.0", () => {
+server.listen(port, "0.0.0.0", () => {
   console.log(`🚀 Server is running on port ${port}`);
 });
 
